@@ -15,12 +15,12 @@ export default function Devices() {
       <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {installDevices.map((d) => (
           <li key={d.id} className="rise">
-            <Link href="/installation" className="group flex h-full flex-col items-center rounded-3xl bg-white/85 p-5 text-center shadow-[0_24px_50px_-34px_rgb(90_60_20/0.55)] ring-1 ring-inset ring-[#eadbc4] transition duration-300 hover:-translate-y-1 hover:ring-[#d9a44c]">
-              <span className="grid h-28 w-full place-items-center">
-                <Image src={d.photo} alt="" sizes="200px" className="max-h-28 w-auto max-w-[80%] object-contain drop-shadow-[0_12px_12px_rgb(40_25_10/0.3)] transition-transform duration-300 group-hover:scale-110" />
+            <Link href="/installation" className="group flex h-full flex-col items-center rounded-3xl bg-white/85 p-3.5 text-center shadow-[0_24px_50px_-34px_rgb(90_60_20/0.55)] ring-1 ring-inset ring-[#eadbc4] transition duration-300 hover:-translate-y-1 hover:ring-[#d9a44c] sm:p-5">
+              <span className="grid h-16 w-full place-items-center sm:h-28">
+                <Image src={d.photo} alt="" sizes="200px" className="max-h-16 w-auto max-w-[80%] object-contain drop-shadow-[0_12px_12px_rgb(40_25_10/0.3)] transition-transform duration-300 group-hover:scale-110 sm:max-h-28" />
               </span>
-              <h3 className="mt-3 text-xl font-bold tracking-tight">{d.label}</h3>
-              <p className="mt-1 text-base text-ink-soft">{d.summary}</p>
+              <h3 className="mt-2 text-lg font-bold leading-tight tracking-tight sm:mt-3 sm:text-xl">{d.label}</h3>
+              <p className="mt-1 text-sm leading-snug text-ink-soft sm:text-base">{d.summary}</p>
             </Link>
           </li>
         ))}

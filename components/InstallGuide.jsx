@@ -123,7 +123,7 @@ export default function InstallGuide({ devices }) {
                 <Image src={step.image} alt={step.imageAlt} sizes="(min-width: 768px) 40vw, 90vw" className="float h-auto w-full drop-shadow-[0_20px_24px_rgb(60_40_15/0.3)]" />
               ) : (
               /* No picture for this step yet: show the device instead. */
-              <div aria-hidden="true" className="hidden aspect-[4/3] place-items-center md:grid">
+              <div aria-hidden="true" className="grid h-40 place-items-center sm:h-48 md:aspect-[4/3] md:h-auto">
                 <Image src={device.photo} alt="" sizes="360px" className="float max-h-full w-auto max-w-full object-contain drop-shadow-[0_20px_20px_rgb(60_40_15/0.3)]" />
               </div>
               )}
