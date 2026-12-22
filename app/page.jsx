@@ -180,23 +180,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      <section className="wrap relative isolate pb-16 lg:pb-24">
-        <Orb className="-left-24 top-10 size-72" from="140px" to="-140px" />
-        <Orb className="-right-24 bottom-10 size-80" from="-100px" to="160px" />
-        <h2 className="h-page text-center font-bold">Why Choose <span className={gold}>Max Vision</span></h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-lg text-ink-soft">We bring you the best possible experience built with state of the art technology.</p>
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
-          {reasons.map((r, i) => (
-            <li key={r.title} style={{ "--i": i }} className={`${card} rise group relative overflow-hidden p-8 transition duration-300 hover:-translate-y-1 hover:ring-[#d9a44c] hover:shadow-[0_30px_60px_-30px_rgb(168_111_31/0.6)]`}>
-              <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full bg-[#f8d58a]/0 blur-2xl transition duration-500 group-hover:bg-[#f8d58a]/60" />
-              <span className="relative grid size-20 place-items-center rounded-2xl bg-[#fbe7bd] text-[#bd8420] transition duration-300 group-hover:bg-linear-to-br group-hover:from-[#e3aa45] group-hover:to-[#a86f1f] group-hover:text-white group-hover:shadow-[0_14px_24px_-10px_rgb(168_111_31/0.8)]"><Icon name={r.icon} className="size-9" /></span>
-              <h3 className="relative mt-6 text-2xl font-bold tracking-tight">{r.title}</h3>
-              <p className="relative mt-2 text-lg text-ink-soft">{r.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section className="wrap pb-16 lg:pb-24">
         <Heading icon="tv" label="Our Services">Everything you need, <span className={gold}>all in one place</span></Heading>
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -213,6 +196,23 @@ export default function HomePage() {
                   <span className="mt-auto pt-5 text-lg font-semibold text-[#8a5a12]">Learn more</span>
                 </span>
               </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap relative isolate pb-16 lg:pb-24">
+        <Orb className="-left-24 top-10 size-72" from="140px" to="-140px" />
+        <Orb className="-right-24 bottom-10 size-80" from="-100px" to="160px" />
+        <h2 className="h-page text-center font-bold">Why Choose <span className={gold}>Max Vision</span></h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center text-lg text-ink-soft">We bring you the best possible experience built with state of the art technology.</p>
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+          {reasons.map((r, i) => (
+            <li key={r.title} style={{ "--i": i }} className={`${card} rise group relative overflow-hidden p-8 transition duration-300 hover:-translate-y-1 hover:ring-[#d9a44c] hover:shadow-[0_30px_60px_-30px_rgb(168_111_31/0.6)]`}>
+              <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full bg-[#f8d58a]/0 blur-2xl transition duration-500 group-hover:bg-[#f8d58a]/60" />
+              <span className="relative grid size-20 place-items-center rounded-2xl bg-[#fbe7bd] text-[#bd8420] transition duration-300 group-hover:bg-linear-to-br group-hover:from-[#e3aa45] group-hover:to-[#a86f1f] group-hover:text-white group-hover:shadow-[0_14px_24px_-10px_rgb(168_111_31/0.8)]"><Icon name={r.icon} className="size-9" /></span>
+              <h3 className="relative mt-6 text-2xl font-bold tracking-tight">{r.title}</h3>
+              <p className="relative mt-2 text-lg text-ink-soft">{r.text}</p>
             </li>
           ))}
         </ul>
