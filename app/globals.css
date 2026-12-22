@@ -326,7 +326,21 @@ html[data-theme="dark"] .logo-card { background-color: rgb(30 21 15 / 0.94); --t
     @keyframes px-y { from { transform: translateY(var(--px-from, 0px)); } to { transform: translateY(var(--px-to, -80px)); } }
     .px-scroll { animation: px-y linear both; animation-timeline: scroll(root); animation-range: 0px 100vh; }
     .px-view { animation: px-y linear both; animation-timeline: view(); }
+    /* Same as .px-scroll but only on desktop, where the hero columns sit side by side. */
+    @media (min-width: 1024px) {
+      .px-scroll-lg { animation: px-y linear both; animation-timeline: scroll(root); animation-range: 0px 100vh; }
+    }
   }
+}
+
+/* Phone banner: no zoom or drift, so the whole picture shows and the words stay put under it. */
+@media (max-width: 639.98px) {
+  .banner-img.drift-strong, .banner-text.px-view { animation: none; }
+}
+
+/* Phone hero: the picture shrinks to fit the first screen instead of pushing the page down. */
+@media (max-width: 1023.98px) {
+  .hero-art img { display: block; margin-inline: auto; width: auto; max-width: 100%; max-height: 38svh; }
 }
 
 /* ---------- Home extras ---------- */

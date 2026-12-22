@@ -44,7 +44,7 @@ export default function HeroSlider({ slides, interval = 4800 }) {
                 alt=""
                 priority={i === 0}
                 sizes="(min-width: 1024px) 55vw, 90vw"
-                className="mpx float h-auto w-full drop-shadow-[0_28px_28px_rgb(60_40_15/0.28)]"
+                className="mpx float h-auto w-full"
                 style={{ "--mx-d": "-14px", "--my-d": "-8px" }}
               />
             </div>

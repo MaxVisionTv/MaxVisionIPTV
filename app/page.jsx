@@ -103,10 +103,11 @@ export default function HomePage() {
         </svg>
         </div>
 
-        <div className="wrap relative grid items-center gap-8 pb-14 pt-8 lg:grid-cols-[1fr_1.1fr] lg:py-8">
-          <div className="px-scroll" style={{ "--px-to": "70px" }}>
-            <p className={`${badge} fade-up`}><Icon name="tv" className="size-5 text-[#a86f1f]" />Premium IPTV Service</p>
-            <h1 className="h-hero fade-up mt-5 font-bold" style={{ "--i": 1, fontSize: "clamp(min(2.9rem, 13.5vw), min(5.9vw, 7.4vh), 5.75rem)" }}>
+        <div className="wrap relative grid items-center gap-0 pb-14 pt-5 lg:grid-cols-[1fr_1.1fr] lg:gap-8 lg:py-8">
+          {/* On phones this wrapper dissolves, so heading, button, picture and the rest can be ordered freely. */}
+          <div className="px-scroll-lg max-lg:contents" style={{ "--px-to": "70px" }}>
+            <p className={`${badge} fade-up max-lg:order-1 max-lg:justify-self-start`}><Icon name="tv" className="size-5 text-[#a86f1f]" />Premium IPTV Service</p>
+            <h1 className="h-hero fade-up mt-5 font-bold max-lg:order-2" style={{ "--i": 1, fontSize: "clamp(min(2.9rem, 13.5vw, 6.2svh), min(5.9vw, 7.4vh), 5.75rem)" }}>
               Enjoy Top{" "}<br className="hidden sm:block" />Entertainment with{" "}
               <span className="relative sm:inline-block">
                 <span className={gold}>Flawless Streaming</span>
@@ -124,9 +125,12 @@ export default function HomePage() {
                 </svg>
               </span>
             </h1>
-            <p className="fade-up mt-7 max-w-xl text-lg leading-relaxed text-ink-soft" style={{ "--i": 2 }}>Welcome to Max Vision. Enjoy Top-Rated Channels, Movies and TV Shows From Around The Globe With The Best Streaming Experience across all your devices.</p>
+            <div className="fade-up mt-5 max-lg:order-3 lg:hidden" style={{ "--i": 2 }}>
+              <WhatsAppButton className="btn-gold font-semibold" message="Hi Max Vision, I'd like to start a free trial.">Start Free Trial</WhatsAppButton>
+            </div>
+            <p className="fade-up mt-7 max-w-xl text-lg leading-relaxed text-ink-soft max-lg:order-5" style={{ "--i": 2 }}>Welcome to Max Vision. Enjoy Top-Rated Channels, Movies and TV Shows From Around The Globe With The Best Streaming Experience across all your devices.</p>
 
-            <ul className="fade-up mt-7 grid gap-5 border-t border-[#e3d3b8] pt-6 sm:grid-cols-3 sm:gap-6" style={{ "--i": 3 }}>
+            <ul className="fade-up mt-7 grid gap-5 border-t border-[#e3d3b8] pt-6 max-lg:order-6 sm:grid-cols-3 sm:gap-6" style={{ "--i": 3 }}>
               {highlights.map((h) => (
                 <li key={h.title} className="flex items-center gap-4 sm:flex-col sm:items-start sm:gap-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#fbe7bd] text-[#a86f1f] shadow-[0_10px_20px_-12px_rgb(168_111_31/0.7)]"><Icon name={h.icon} className="size-6" /></span>
@@ -138,13 +142,13 @@ export default function HomePage() {
               ))}
             </ul>
 
-            <div className="fade-up mt-8 flex flex-wrap gap-4" style={{ "--i": 4 }}>
+            <div className="fade-up mt-8 flex flex-wrap gap-4 max-lg:order-7" style={{ "--i": 4 }}>
               <WhatsAppButton className="btn-gold font-semibold" message="Hi Max Vision, I'd like to start a free trial.">Start Free Trial</WhatsAppButton>
               <Link href="/plans" className="btn btn-quiet bg-white font-semibold">View Plans</Link>
             </div>
           </div>
 
-          <div className="px-scroll" style={{ "--px-to": "-170px" }}>
+          <div className="px-scroll-lg hero-art max-lg:order-4 max-lg:mt-6" style={{ "--px-to": "-170px" }}>
             <div aria-hidden="true" className="pop-in relative isolate mx-auto w-full max-w-lg lg:max-w-none" style={{ "--from-x": "48px" }}>
               {/* Glowing gold arc behind the TV. */}
               <span style={{ "--mx-d": "-34px", "--my-d": "-20px" }} className="mpx halo absolute inset-x-[6%] -top-[4%] bottom-[10%] -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(248_213_138/0.55),rgb(251_231_189/0.25)_60%,transparent)] ring-1 ring-[#e3aa45]/40 shadow-[0_0_90px_10px_rgb(248_213_138/0.55)]" />
@@ -259,10 +263,13 @@ export default function HomePage() {
       </section>
 
       <section className="wrap pb-16 lg:pb-24">
-        <div className="open-wide relative isolate flex h-[18rem] items-end overflow-hidden rounded-3xl bg-ink shadow-[0_40px_70px_-40px_rgb(60_35_10/0.7)] ring-1 ring-[#d9a44c]/40 sm:h-[24rem] lg:h-[34rem]">
-          <Image src="/images/living-room-2.jpg" alt="Warm living room with entertainment setup" fill sizes="(min-width: 1280px) 1200px, 96vw" className="drift-strong -z-20 object-cover object-[50%_30%]" />
-          <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/80 via-black/20 to-transparent to-60%" />
-          <h2 className="px-view h-section max-w-3xl p-6 font-bold text-white sm:p-10 sm:text-[clamp(2.4rem,4vw,3.75rem)] lg:p-14" style={{ "--px-from": "60px", "--px-to": "-30px" }}>Unlimited entertainment. <span className="text-gold-lit">One subscription.</span></h2>
+        <div className="open-wide relative isolate flex flex-col overflow-hidden rounded-3xl bg-ink shadow-[0_40px_70px_-40px_rgb(60_35_10/0.7)] ring-1 ring-[#d9a44c]/40 sm:h-[24rem] sm:flex-row sm:items-end lg:h-[34rem]">
+          {/* Phone: the picture keeps its own shape and the words sit under it. From tablets up the words sit on the picture. */}
+          <div className="relative aspect-[1821/864] w-full shrink-0 overflow-hidden sm:absolute sm:inset-0 sm:-z-20 sm:aspect-auto">
+            <Image src="/images/living-room-2.jpg" alt="Warm living room with entertainment setup" fill sizes="(min-width: 1280px) 1200px, 96vw" className="banner-img drift-strong object-cover object-[50%_30%]" />
+          </div>
+          <div className="absolute inset-0 -z-10 hidden bg-linear-to-t from-black/80 via-black/20 to-transparent to-60% sm:block" />
+          <h2 className="banner-text px-view h-section max-w-3xl p-6 font-bold text-white sm:p-10 sm:text-[clamp(2.4rem,4vw,3.75rem)] lg:p-14" style={{ "--px-from": "60px", "--px-to": "-30px" }}>Unlimited entertainment. <span className="text-gold-lit">One subscription.</span></h2>
         </div>
       </section>
 
