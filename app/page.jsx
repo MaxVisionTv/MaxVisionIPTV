@@ -201,6 +201,8 @@ export default function HomePage() {
         </ul>
       </section>
 
+      <StreamingLogos />
+
       <section className="wrap relative isolate pb-16 lg:pb-24">
         <Orb className="-left-24 top-10 size-72" from="140px" to="-140px" />
         <Orb className="-right-24 bottom-10 size-80" from="-100px" to="160px" />
@@ -293,8 +295,6 @@ export default function HomePage() {
         </ol>
         </div>
       </section>
-
-      <StreamingLogos />
 
       <MoviePosters />
 
