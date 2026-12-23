@@ -3,28 +3,31 @@
 import Icon from "./Icon";
 import Sparkles from "./Sparkles";
 import WhatsAppButton from "./WhatsAppButton";
-import { plans } from "@/lib/plans";
+import { fill, money } from "@/lib/links";
+import Gold from "./Gold";
+import { useSite } from "./SiteProvider";
 
-export default function PlanCards({ image }) {
+export default function PlanCards({ hero, prices, image }) {
+  const { business } = useSite();
   return (
     <>
-      <section className="relative isolate -mt-20 overflow-hidden bg-[radial-gradient(75%_90%_at_85%_15%,#5b3b12_0%,#2a1b0b_42%,#0d0906_100%)] text-white">
+      <section data-edit="hero" className="relative isolate -mt-20 overflow-hidden bg-[radial-gradient(75%_90%_at_85%_15%,#5b3b12_0%,#2a1b0b_42%,#0d0906_100%)] text-white">
         <span aria-hidden="true" className="glow-pulse pointer-events-none absolute -right-20 top-10 -z-10 size-[28rem] rounded-full bg-gold/25 blur-3xl" />
         <Sparkles />
         <div className="wrap relative grid items-center gap-6 pb-40 pt-32 lg:grid-cols-[1fr_1.3fr] lg:pb-44 lg:pt-36">
           <div>
-            <p className="fade-up inline-flex items-center gap-2 rounded-full bg-white/5 px-4 py-1.5 font-semibold text-gold-lit ring-1 ring-inset ring-gold/60"><Icon name="layers" className="size-5" />Plans</p>
-            <h1 className="h-page fade-up mt-4 font-bold" style={{ "--i": 1 }}>Choose Your <br /><span className="gold-text">Plan</span></h1>
-            <p className="fade-up mt-4 max-w-md text-lg text-white/85" style={{ "--i": 2 }}>Getting Started with Max Vision is Quick and Easy.</p>
+            <p className="fade-up inline-flex items-center gap-2 rounded-full bg-white/5 px-4 py-1.5 font-semibold text-gold-lit ring-1 ring-inset ring-gold/60"><Icon name="layers" className="size-5" />{hero.badge}</p>
+            <h1 className="h-page fade-up mt-4 font-bold" style={{ "--i": 1 }}><Gold value={hero.heading} /></h1>
+            <p className="fade-up mt-4 max-w-md text-lg text-white/85" style={{ "--i": 2 }}>{hero.text}</p>
           </div>
           <div aria-hidden="true" className="pop-in -mx-5 sm:-mx-8 lg:-mr-12 lg:ml-0 [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,#000_28%,#000_78%,transparent),linear-gradient(to_bottom,transparent,#000_24%,#000_76%,transparent)]" style={{ "--from-x": "48px" }}>{image}</div>
         </div>
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-[#fdf9f3]" />
       </section>
 
-      <section id="plans" aria-label="Subscription plans" className="wrap relative z-10 -mt-28 scroll-mt-28 pb-24 lg:-mt-32 lg:pb-32">
+      <section id="plans" data-edit="prices" aria-label="Subscription plans" className="wrap relative z-10 -mt-28 scroll-mt-28 pb-24 lg:-mt-32 lg:pb-32">
         <ul className="mx-auto grid max-w-4xl items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
-          {plans.map((p, i) => (
+          {prices.items.map((p, i) => (
             <li
               key={p.name}
               data-tilt=""
@@ -40,8 +43,8 @@ export default function PlanCards({ image }) {
 
               <div className="mt-6 text-center">
                 <p className="flex items-baseline justify-center gap-1">
-                  <span className="text-3xl font-semibold text-ink-soft">$</span>
-                  <span className="text-7xl font-bold tracking-[-0.04em] tabular-nums">{p.price}</span>
+                  <span className="text-3xl font-semibold text-ink-soft">{business.currency}</span>
+                  <span className="text-7xl font-bold tracking-[-0.04em] tabular-nums">{p.price.toLocaleString("en-US")}</span>
                 </p>
                 <p className="mt-1 text-lg text-ink-soft">/ {p.duration}</p>
               </div>
@@ -57,17 +60,17 @@ export default function PlanCards({ image }) {
 
               <WhatsAppButton
                 className={`mt-auto w-full font-semibold ${p.popular ? "btn-gold" : "btn-main"}`}
-                message={`Hi Max Vision, I'd like the ${p.name} ($${p.price}).`}
+                message={fill(prices.message, { plan: p.name, price: money(business, p.price) })}
               >
-                Get Started
+                {prices.button}
               </WhatsAppButton>
             </li>
           ))}
         </ul>
 
         <div className="mt-12 text-center">
-          <p className="text-lg text-ink-soft">Can&apos;t decide? We&apos;re here to help.</p>
-          <WhatsAppButton className="btn-main mt-4 font-semibold">Start with Free Trial</WhatsAppButton>
+          <p className="text-lg text-ink-soft">{prices.helpText}</p>
+          <WhatsAppButton className="btn-main mt-4 font-semibold" message={prices.helpMessage}>{prices.helpButton}</WhatsAppButton>
         </div>
       </section>
     </>

@@ -1,0 +1,77 @@
+.admin {
+  --color-ink: #1b1411;
+  --color-ink-soft: #64584d;
+  --color-paper: #f7f2ea;
+  --color-line: #e6dac7;
+  font-size: 1rem;
+}
+.admin h1, .admin h2, .admin h3 { letter-spacing: -0.02em; line-height: 1.2; }
+.admin button, .admin label:has(input[type="file"]) { cursor: pointer; }
+.admin button:disabled { cursor: not-allowed; }
+
+.admin .input {
+  display: block; width: 100%; min-height: 2.875rem; padding: 0.6rem 0.9rem; border-radius: 0.8rem;
+  background: #fffdf9; color: var(--color-ink); box-shadow: inset 0 0 0 1px #cdbda3; transition: box-shadow 0.2s, background-color 0.2s;
+}
+.admin .input::placeholder { color: #8a7c6d; }
+.admin .input:hover { box-shadow: inset 0 0 0 1px #a88c5f; }
+.admin .input:focus-visible { outline: none; background: #fff; box-shadow: inset 0 0 0 2px #b27a1f, 0 0 0 4px rgb(227 170 69 / 0.22); }
+.admin .input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px #b3261e; }
+.admin textarea.input { field-sizing: content; min-height: 5rem; max-height: 24rem; resize: vertical; line-height: 1.5; }
+.admin .input[aria-expanded="true"] { background: #fff; box-shadow: inset 0 0 0 2px #b27a1f, 0 0 0 4px rgb(227 170 69 / 0.22); }
+
+/* The list of components/admin/Dropdown.jsx, which also sets where it goes. */
+.admin .dropdown {
+  position: fixed; inset: auto; margin: 0; padding: 0.5rem; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 1.1rem;
+  background: #fff; color: var(--color-ink); box-shadow: inset 0 0 0 1px #e3cfa6, 0 30px 60px -24px rgb(90 60 20 / 0.6), 0 8px 20px -12px rgb(90 60 20 / 0.35);
+}
+.admin .dropdown::-webkit-scrollbar { width: 10px; }
+.admin .dropdown::-webkit-scrollbar-thumb { border-width: 2px; }
+
+/* Shows see-through pictures as see-through. */
+.admin .checks { background: repeating-conic-gradient(#ece4d6 0 25%, #fbf8f2 0 50%) 0 0 / 18px 18px; }
+
+.admin dialog { margin: auto; max-width: none; max-height: none; color: var(--color-ink); }
+.admin dialog::backdrop { background: rgb(20 13 8 / 0.62); backdrop-filter: blur(5px); }
+.admin dialog.side { margin: 0 0 0 auto; height: 100dvh; }
+
+/* The website's gold scrollbar, slimmer for the menus. Setting scrollbar-width here would bring back the browser's grey one. */
+.admin nav::-webkit-scrollbar { width: 10px; }
+.admin nav::-webkit-scrollbar-track, .admin dialog ::-webkit-scrollbar-track { background: transparent; }
+.admin nav::-webkit-scrollbar-thumb { border-width: 2px; }
+.admin nav::-webkit-scrollbar-thumb:hover { border-width: 1px; }
+@supports not selector(::-webkit-scrollbar) { .admin nav { scrollbar-width: thin; scrollbar-color: #b57a24 transparent; } }
+
+.admin-glow { background: radial-gradient(60rem 30rem at 85% -10%, rgb(248 213 138 / 0.6), transparent 65%), radial-gradient(40rem 26rem at -10% 110%, rgb(227 170 69 / 0.3), transparent 65%), #fdf8ef; }
+
+/* The colour bar of components/admin/ColorPicker.jsx */
+.admin .hue { appearance: none; display: block; width: 100%; height: 2.5rem; cursor: pointer; background: transparent; --bar: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.admin .hue::-webkit-slider-runnable-track { height: 1.1rem; border-radius: 99px; background: var(--bar); }
+.admin .hue::-moz-range-track { height: 1.1rem; border-radius: 99px; background: var(--bar); }
+.admin .hue::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; margin-top: -0.325rem; border: 4px solid #fff; border-radius: 50%; background: var(--at); box-shadow: 0 2px 8px rgb(0 0 0 / 0.4); }
+.admin .hue::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 4px solid #fff; border-radius: 50%; background: var(--at); box-shadow: 0 2px 8px rgb(0 0 0 / 0.4); }
+
+/* Dashboard */
+.admin .stage { filter: drop-shadow(0 34px 34px rgb(90 60 20 / 0.34)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin .stage { animation: admin-float 7s ease-in-out infinite; }
+  @keyframes admin-float { 50% { transform: translateY(-10px); } }
+  .admin .sheen { position: relative; overflow: hidden; }
+  .admin .sheen::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent); transform: translateX(-160%) skewX(-18deg); animation: admin-sheen 6s ease-in-out infinite; }
+  @keyframes admin-sheen { 0%, 60% { transform: translateX(-160%) skewX(-18deg); } 100% { transform: translateX(460%) skewX(-18deg); } }
+  /* Deeper gold than on the website, so it reads on cream. */
+  .admin .gold-text { background-image: linear-gradient(100deg, #8a5a12 0%, #a86f1f 30%, #c98d2b 50%, #a86f1f 70%, #8a5a12 100%); }
+  .admin .dropdown { animation: admin-drop 0.22s var(--ease-glide); }
+  @keyframes admin-drop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+  .admin dialog[open] { animation: admin-pop 0.28s var(--ease-glide); }
+  .admin dialog.side[open] { animation: admin-side 0.42s var(--ease-glide); }
+  .admin dialog[open]::backdrop { animation: admin-fade 0.25s ease; }
+  .admin .enter { animation: admin-rise 0.45s var(--ease-glide) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+  .admin .spin { animation: admin-spin 0.8s linear infinite; }
+  @keyframes admin-pop { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+  @keyframes admin-side { from { transform: translateX(100%); } }
+  @keyframes admin-fade { from { opacity: 0; } }
+  @keyframes admin-rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes admin-spin { to { rotate: 360deg; } }
+}

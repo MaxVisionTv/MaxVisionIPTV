@@ -1,6 +1,6 @@
-import { nav, site } from "@/lib/site";
+import { PAGE_LINKS } from "@/lib/content/schema";
+import { site } from "@/lib/site";
 
 export default function sitemap() {
-  const paths = ["", ...nav.map((n) => n.href).filter((href) => href !== "/"), "/privacy", "/refund"];
-  return paths.map((path) => ({ url: `${site.url}${path}` }));
+  return PAGE_LINKS.map(({ href }) => ({ url: `${site.url}${href === "/" ? "" : href}` }));
 }

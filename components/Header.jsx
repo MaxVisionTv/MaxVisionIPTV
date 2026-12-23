@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { nav, site } from "@/lib/site";
+import { telHref } from "@/lib/links";
 import Icon from "./Icon";
 import ThemeToggle from "./ThemeToggle";
 import Logo from "./Logo";
+import { useSite } from "./SiteProvider";
 import WhatsAppButton from "./WhatsAppButton";
 
-const navIcons = { "/": "home", "/services": "tv", "/plans": "card", "/installation": "tool", "/faq": "chat", "/contact": "headset" };
-
 export default function Header() {
+  const { business, header } = useSite();
+  const nav = header.links.filter((l) => l.show);
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState(null);
   const [scrolled, setScrolled] = useState(false);
@@ -38,7 +39,7 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40" onKeyDown={(e) => e.key === "Escape" && setOpenOn(null)}>
+    <header data-edit="header" className="sticky top-0 z-40" onKeyDown={(e) => e.key === "Escape" && setOpenOn(null)}>
       <div className="relative z-10">
         <div className="mx-auto flex h-20 w-full max-w-site items-center px-3 sm:px-5 lg:px-8">
           {/* Floating glass bar: it lifts off the page once you scroll. */}
@@ -51,7 +52,7 @@ export default function Header() {
             <nav aria-label="Main" className="hidden items-center gap-1 whitespace-nowrap lg:flex">
               {nav.map((item) => (
                 <Link
-                  key={item.href}
+                  key={item.label}
                   href={item.href}
                   aria-current={isCurrent(item.href) ? "page" : undefined}
                   className="rounded-full px-3.5 py-2 text-base font-medium text-ink-soft transition-[background-color,color,box-shadow] duration-300 hover:bg-[#f9ecd4] hover:text-ink aria-[current=page]:bg-ink aria-[current=page]:text-gold-lit aria-[current=page]:shadow-[0_8px_20px_-10px_rgb(14_15_18/0.8)]"
@@ -62,7 +63,7 @@ export default function Header() {
             </nav>
             <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
-            <WhatsAppButton className="hidden xl:inline-flex btn-gold !min-h-12 !px-6 font-semibold" message="Hi Max Vision, I'd like to start a free trial.">Start Free Trial</WhatsAppButton>
+            <WhatsAppButton className="hidden xl:inline-flex btn-gold !min-h-12 !px-6 font-semibold" message={header.message}>{header.button}</WhatsAppButton>
             <button
               type="button"
               aria-label="Open menu"
@@ -97,7 +98,7 @@ export default function Header() {
             <nav aria-label="Main" className="px-4 pt-2">
               <ul>
                 {nav.map((item, i) => (
-                  <li key={item.href} className="fade-up" style={{ "--i": i + 1 }}>
+                  <li key={item.label} className="fade-up" style={{ "--i": i + 1 }}>
                     <Link
                       href={item.href}
                       onClick={() => setOpenOn(null)}
@@ -105,7 +106,7 @@ export default function Header() {
                       className="group flex min-h-14 items-center gap-4 rounded-2xl px-3 text-xl font-medium hover:bg-[#f9ecd4] aria-[current=page]:bg-ink aria-[current=page]:text-gold-lit"
                     >
                       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#fbe7bd] text-[#a86f1f] group-aria-[current=page]:bg-white/10 group-aria-[current=page]:text-gold-lit">
-                        <Icon name={navIcons[item.href]} className="size-5" />
+                        <Icon name={item.icon} className="size-5" />
                       </span>
                       {item.label}
                     </Link>
@@ -114,13 +115,13 @@ export default function Header() {
               </ul>
             </nav>
             <div className="mt-auto space-y-4 p-6">
-              {(site.phone || site.email) && (
+              {(business.phone || business.email) && (
                 <ul className="space-y-2 border-t border-[#eadbc4] pt-5 text-lg text-ink-soft">
-                  {site.phone && <li><a href={`tel:${site.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-3"><Icon name="phone" className="size-5 shrink-0 text-[#b27a1f]" />{site.phone}</a></li>}
-                  {site.email && <li><a href={`mailto:${site.email}`} className="flex items-center gap-3 break-all"><Icon name="mail" className="size-5 shrink-0 text-[#b27a1f]" />{site.email}</a></li>}
+                  {business.phone && <li><a href={telHref(business.phone)} className="flex items-center gap-3"><Icon name="phone" className="size-5 shrink-0 text-[#b27a1f]" />{business.phone}</a></li>}
+                  {business.email && <li><a href={`mailto:${business.email}`} className="flex items-center gap-3 break-all"><Icon name="mail" className="size-5 shrink-0 text-[#b27a1f]" />{business.email}</a></li>}
                 </ul>
               )}
-              <WhatsAppButton className="btn-main w-full font-semibold" message="Hi Max Vision, I'd like to start a free trial.">Start Free Trial</WhatsAppButton>
+              <WhatsAppButton className="btn-main w-full font-semibold" message={header.message}>{header.button}</WhatsAppButton>
             </div>
           </aside>
         </div>

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import Gold from "./Gold";
 import Icon from "./Icon";
 
 const gold = "gold-text";
@@ -18,7 +19,8 @@ function GoldTitle({ text }) {
   );
 }
 
-export default function InstallGuide({ devices }) {
+export default function InstallGuide({ content }) {
+  const devices = content.items;
   const [deviceId, setDeviceId] = useState(devices[0].id);
   const [stepIndex, setStepIndex] = useState(0);
   const device = devices.find((d) => d.id === deviceId);
@@ -32,14 +34,14 @@ export default function InstallGuide({ devices }) {
 
   return (
     <>
-      <section id="choose-device" className="wrap scroll-mt-28 pb-12 lg:pb-16">
+      <section id="choose-device" data-edit="devices" className="wrap scroll-mt-28 pb-12 lg:pb-16">
         <div className="text-center">
           <h2 className="h-section fade-up flex items-center justify-center gap-4 font-bold">
             <span aria-hidden="true" className="hidden h-px w-14 bg-linear-to-r from-transparent to-[#d9a44c] sm:block" />
-            <span>Select <span className={gold}>Your Device</span></span>
+            <span><Gold value={content.heading} /></span>
             <span aria-hidden="true" className="hidden h-px w-14 bg-linear-to-l from-transparent to-[#d9a44c] sm:block" />
           </h2>
-          <p className="fade-up mt-2 text-lg text-ink-soft" style={{ "--i": 1 }}>Choose your device below to view the installation guide.</p>
+          <p className="fade-up mt-2 text-lg text-ink-soft" style={{ "--i": 1 }}>{content.text}</p>
         </div>
 
         <div role="group" aria-label="Choose your device" className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
@@ -55,7 +57,7 @@ export default function InstallGuide({ devices }) {
                 className="fade-up group relative flex cursor-pointer flex-col items-center gap-3 rounded-2xl bg-white/80 px-3 pb-4 pt-5 font-semibold shadow-[0_18px_36px_-28px_rgb(90_60_20/0.55)] ring-1 ring-inset ring-[#eadbc4] transition duration-200 hover:-translate-y-1 hover:ring-[#d9a44c] active:scale-95 aria-pressed:bg-linear-to-b aria-pressed:from-[#fff3d9] aria-pressed:to-[#fbe3b1] dark:aria-pressed:from-[#3d2a12] dark:aria-pressed:to-[#4d3514] aria-pressed:ring-2 aria-pressed:ring-[#d9a44c]"
               >
                 <span className="grid h-20 w-full place-items-center">
-                  <Image src={d.photo} alt="" sizes="160px" className="max-h-20 w-auto max-w-[85%] object-contain drop-shadow-[0_10px_10px_rgb(40_25_10/0.3)] transition-transform duration-200 group-hover:scale-110" />
+                  <Image src={d.photo.src} width={d.photo.w} height={d.photo.h} alt="" sizes="160px" className="max-h-20 w-auto max-w-[85%] object-contain drop-shadow-[0_10px_10px_rgb(40_25_10/0.3)] transition-transform duration-200 group-hover:scale-110" />
                 </span>
                 <span className="text-base sm:text-lg">{d.label}</span>
                 {/* Small pointer under the selected card. */}
@@ -120,11 +122,11 @@ export default function InstallGuide({ devices }) {
               </div>
 
               {step.image ? (
-                <Image src={step.image} alt={step.imageAlt} sizes="(min-width: 768px) 40vw, 90vw" className="float h-auto w-full drop-shadow-[0_20px_24px_rgb(60_40_15/0.3)]" />
+                <Image src={step.image.src} width={step.image.w} height={step.image.h} alt={step.image.alt} sizes="(min-width: 768px) 40vw, 90vw" className="float h-auto w-full drop-shadow-[0_20px_24px_rgb(60_40_15/0.3)]" />
               ) : (
               /* No picture for this step yet: show the device instead. */
               <div aria-hidden="true" className="grid h-40 place-items-center sm:h-48 md:aspect-[4/3] md:h-auto">
-                <Image src={device.photo} alt="" sizes="360px" className="float max-h-full w-auto max-w-full object-contain drop-shadow-[0_20px_20px_rgb(60_40_15/0.3)]" />
+                <Image src={device.photo.src} width={device.photo.w} height={device.photo.h} alt="" sizes="360px" className="float max-h-full w-auto max-w-full object-contain drop-shadow-[0_20px_20px_rgb(60_40_15/0.3)]" />
               </div>
               )}
             </div>
@@ -150,12 +152,12 @@ export default function InstallGuide({ devices }) {
           </div>
         </div>
 
-        <div id="tip" key={`${device.id}-tip`} className="fade-up mt-5 flex scroll-mt-28 flex-col gap-3 rounded-2xl bg-[#fff3dc] p-5 ring-1 ring-inset ring-[#f0dcb8] sm:flex-row sm:items-center sm:justify-between">
+        {device.tip && <div id="tip" key={`${device.id}-tip`} className="fade-up mt-5 flex scroll-mt-28 flex-col gap-3 rounded-2xl bg-[#fff3dc] p-5 ring-1 ring-inset ring-[#f0dcb8] sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-3 text-lg">
             <Icon name="info" className="mt-0.5 size-6 shrink-0 text-[#a86f1f]" />
             <span><strong>Tip:</strong> {device.tip}</span>
           </p>
-        </div>
+        </div>}
       </section>
     </>
   );

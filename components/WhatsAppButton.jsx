@@ -1,4 +1,7 @@
-import { whatsappLink } from "@/lib/site";
+"use client";
+
+import { whatsappUrl } from "@/lib/links";
+import { useSite } from "./SiteProvider";
 
 export function WhatsAppIcon({ className = "size-5 shrink-0" }) {
   return (
@@ -9,9 +12,10 @@ export function WhatsAppIcon({ className = "size-5 shrink-0" }) {
   );
 }
 
-export default function WhatsAppButton({ message, children = "Book on WhatsApp", className = "btn-main" }) {
+export default function WhatsAppButton({ message, children, className = "btn-main" }) {
+  const { business } = useSite();
   return (
-    <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className={`btn ${className}`}>
+    <a href={whatsappUrl(business, message)} target="_blank" rel="noopener noreferrer" className={`btn ${className}`}>
       <WhatsAppIcon className="size-7 shrink-0" />
       {children}
     </a>

@@ -166,6 +166,18 @@ input[type="range"].dial {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* Colours written on inline drawings, repeated here so the theme picked in the admin reaches them too. */
+stop[stop-color="#f6d79d"] { stop-color: #f6d79d; }
+stop[stop-color="#fdf9f3"] { stop-color: #fdf9f3; }
+stop[stop-color="#fbe7bd"] { stop-color: #fbe7bd; }
+stop[stop-color="#a86f1f"] { stop-color: #a86f1f; }
+stop[stop-color="#d9a233"] { stop-color: #d9a233; }
+stop[stop-color="#f8d58a"] { stop-color: #f8d58a; }
+stop[stop-color="#c08a28"] { stop-color: #c08a28; }
+[stroke="#e3aa45"] { stroke: #e3aa45; }
+[stroke="#d9a44c"] { stroke: #d9a44c; }
+[fill="#17120f"] { fill: #17120f; }
+
 /* ---------- Dark theme ----------
    Switched by the button in the header (components/ThemeToggle.jsx), which sets data-theme="dark" on <html>.
    The header keeps its light cream look in both themes so the logo always reads.
@@ -365,4 +377,26 @@ html[data-theme="dark"] .logo-card { background-color: rgb(30 21 15 / 0.94); --t
     .drift-strong { animation: drift-strong linear both; animation-timeline: view(); }
     @keyframes drift-strong { from { transform: scale(1.4) translateY(-14%); } to { transform: scale(1.1) translateY(14%); } }
   }
+}
+
+/* ---------- Page not found ----------
+   The TV in app/not-found.jsx: gold "404" behind static, scan lines and a slow rolling band. */
+.lost-room { background: radial-gradient(90% 38% at 50% 27%, rgb(227 170 69 / 0.36), transparent 70%); }
+@media (min-width: 1024px) { .lost-room { background: radial-gradient(62% 66% at 72% 50%, rgb(227 170 69 / 0.4), transparent 74%); } }
+.lost-glow { background: radial-gradient(60% 75% at 50% 52%, rgb(227 170 69 / 0.34), transparent 75%); }
+.lost-static { opacity: 0.5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.lost-lines { background: repeating-linear-gradient(rgb(0 0 0 / 0.3) 0 1px, transparent 1px 4px); box-shadow: inset 0 0 70px rgb(0 0 0 / 0.75); }
+.lost-roll { background: linear-gradient(transparent, rgb(255 244 214 / 0.12), transparent); translate: 0 110%; }
+.lost-code { position: relative; padding-inline: 0.06em; color: #f8d58a; filter: drop-shadow(0 0 0.1em rgb(227 170 69 / 0.55)); }
+.lost-code, .lost-code::before, .lost-code::after { background: linear-gradient(180deg, #fff3d4 8%, #f8d58a 38%, #e3aa45 62%, #a86f1f 95%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.lost-code::before, .lost-code::after { content: attr(data-code); position: absolute; inset: 0; padding-inline: 0.06em; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .lost-static { animation: lost-static 0.9s steps(1) infinite; }
+  @keyframes lost-static { 0% { translate: 0 0; } 17% { translate: -7% 5%; } 34% { translate: 6% -8%; } 51% { translate: -4% -6%; } 68% { translate: 8% 7%; } 85% { translate: -9% 2%; } }
+  .lost-roll { animation: lost-roll 6s linear infinite; }
+  @keyframes lost-roll { from { translate: 0 -110%; } to { translate: 0 320%; } }
+  /* Every few seconds two slices of the number slip sideways, like a picture losing sync. */
+  .lost-code::before { clip-path: inset(22% 0 60% 0); animation: lost-slip 5s steps(1) 1.4s infinite; --slip: 0.09em; }
+  .lost-code::after { clip-path: inset(56% 0 26% 0); animation: lost-slip 5s steps(1) 1.5s infinite; --slip: -0.12em; }
+  @keyframes lost-slip { 0% { opacity: 1; translate: var(--slip) 0; } 3% { translate: calc(var(--slip) * -0.7) 0; } 6% { translate: calc(var(--slip) * 0.5) 0; } 9%, 100% { opacity: 0; translate: 0 0; } }
 }

@@ -41,6 +41,8 @@ export default function HeroSlider({ slides, interval = 4800 }) {
             <div key={i} className="w-full shrink-0" aria-hidden={i !== active}>
               <Image
                 src={s.src}
+                width={s.w}
+                height={s.h}
                 alt=""
                 priority={i === 0}
                 sizes="(min-width: 1024px) 55vw, 90vw"
