@@ -38,17 +38,23 @@ export default async function HomePage() {
   const { home, services, installation, faq, site } = await getContent();
   const { business } = site;
   const { hero } = home;
-  const jsonLd = {
-    "@context": "https://schema.org",
+  const social = Object.values(site.social).filter(Boolean);
+  const organization = {
     "@type": "Organization",
+    "@id": `${env.url}/#organization`,
     name: business.name,
+    alternateName: "Maxvisiontv",
     url: env.url,
     logo: new URL(site.branding.footerLogo.src, env.url).href,
     description: site.footer.about,
     ...(business.phone && { telephone: business.phone }),
     ...(business.email && { email: business.email }),
     ...(business.serviceArea && { areaServed: business.serviceArea }),
+    ...(social.length > 0 && { sameAs: social }),
   };
+  // The WebSite entry tells Google which name to show above the link.
+  const website = { "@type": "WebSite", name: business.name, alternateName: "Maxvisiontv", url: env.url, inLanguage: "en-US", publisher: { "@id": organization["@id"] } };
+  const jsonLd = { "@context": "https://schema.org", "@graph": [website, organization] };
 
   // Their order, and which ones show, is set in the admin.
   const sections = {

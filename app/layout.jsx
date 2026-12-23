@@ -1,5 +1,5 @@
 import { Outfit } from "next/font/google";
-import { getContent } from "@/lib/content";
+import { getContent, shareTags } from "@/lib/content";
 import { site as env } from "@/lib/site";
 import "./globals.css";
 
@@ -7,17 +7,12 @@ const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: 
 
 export async function generateMetadata() {
   const { site } = await getContent();
-  const { title, suffix, description, shareImage } = site.seo;
+  const { title, suffix, description } = site.seo;
   return {
     metadataBase: new URL(env.url),
     title: { default: title, template: `%s | ${suffix}` },
     description,
-    openGraph: {
-      type: "website",
-      siteName: site.business.name,
-      locale: "en_US",
-      images: [shareImage ? { url: shareImage.src, width: shareImage.w, height: shareImage.h, alt: shareImage.alt } : { url: "/images/share.png", width: 1200, height: 630 }],
-    },
+    openGraph: shareTags(site),
   };
 }
 

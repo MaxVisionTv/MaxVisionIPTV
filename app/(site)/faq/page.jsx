@@ -23,8 +23,14 @@ function Section({ badgeIcon, badgeText, title, children }) {
 
 export default async function FaqPage() {
   const { hero, search, questions, help, topics, cta } = (await getContent()).faq;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.items.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
   return (
     <div className="theme-cream bg-paper overflow-x-clip">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <section data-edit="hero" className="relative overflow-hidden">
         <Sparkles parallax />
         {/* Soft gold waves behind the heading. They drift slowly and fade out towards the page. */}
