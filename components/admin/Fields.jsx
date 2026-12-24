@@ -95,19 +95,46 @@ function OrderField({ field, value, onChange }) {
   );
 }
 
+// The name of a list with its Add button on the right, above the items.
+function ListHead({ field, count, onAdd }) {
+  const full = count >= field.limit;
+  return (
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <p className="font-semibold">{field.label}</p>
+        {field.hint && <p className="text-[0.9375rem] text-ink-soft">{field.hint}</p>}
+        {full && <p className="text-[0.9375rem] text-ink-soft">{field.limit} is the most that fits here.</p>}
+      </div>
+      {!full && <button type="button" onClick={onAdd} className={`${quiet} shrink-0`}><AdminIcon name="plus" /> Add {field.item}</button>}
+    </div>
+  );
+}
+
 function StringsField({ field, value, onChange, invalid }) {
   const Tag = field.long ? "textarea" : "input";
+  const lines = useRef(null);
+  const added = useRef(null);
+  // Puts the cursor in the line that was just added.
+  useEffect(() => {
+    if (added.current === null) return;
+    lines.current?.querySelectorAll("[data-line]")[added.current]?.focus();
+    added.current = null;
+  }, [value.length]);
+  const add = () => {
+    added.current = field.addLast ? value.length : 0;
+    onChange(field.addLast ? [...value, ""] : ["", ...value]);
+  };
   const set = (i, v) => onChange(value.map((x, k) => (k === i ? v : x)));
   return (
-    <div className="space-y-2">
+    <div ref={lines} className="space-y-2">
+      <ListHead field={field} count={value.length} onAdd={add} />
       {value.map((v, i) => (
         <div key={i} className={`flex items-start gap-2 ${field.long ? "max-sm:flex-wrap max-sm:justify-between max-sm:rounded-2xl max-sm:bg-[#fdf8ee] max-sm:p-2.5" : ""}`}>
           <span className="pt-1"><Position index={i} count={value.length} onMove={(from, to) => onChange(move(value, from, to))} what={`${field.item} ${i + 1}`} /></span>
-          <Tag className={`input min-w-0 flex-1 ${field.long ? "max-sm:order-last max-sm:!basis-full" : "max-sm:!px-3"}`} aria-label={`${capital(field.item)} ${i + 1}`} aria-invalid={invalid || undefined} maxLength={field.max} value={v} onChange={(e) => set(i, e.target.value)} />
+          <Tag data-line="" className={`input min-w-0 flex-1 ${field.long ? "max-sm:order-last max-sm:!basis-full" : "max-sm:!px-3"}`} aria-label={`${capital(field.item)} ${i + 1}`} aria-invalid={invalid || undefined} maxLength={field.max} value={v} onChange={(e) => set(i, e.target.value)} />
           <button type="button" aria-label={`Remove ${field.item} ${i + 1}`} onClick={() => onChange(value.filter((_, k) => k !== i))} className="mt-1 grid size-9 shrink-0 place-items-center rounded-lg text-ink-soft transition hover:bg-[#fbe4e1] hover:text-[#b3261e]"><AdminIcon name="close" className="size-4.5" /></button>
         </div>
       ))}
-      {value.length < field.limit && <button type="button" onClick={() => onChange([...value, ""])} className={small}><AdminIcon name="plus" className="size-4.5" /> Add {field.item}</button>}
     </div>
   );
 }
@@ -234,21 +261,9 @@ function ListField({ field, value, onChange, path, errors, root }) {
     setOpened(item._k);
     onChange([...value.slice(0, at), item, ...value.slice(at)]);
   };
-  const full = value.length >= field.limit;
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-semibold">{field.label}</p>
-          {field.hint && <p className="text-[0.9375rem] text-ink-soft">{field.hint}</p>}
-          {full && <p className="text-[0.9375rem] text-ink-soft">{field.limit} is the most that fits here.</p>}
-        </div>
-        {!full && (
-          <button type="button" onClick={() => insert(emptyItem(field.fields), field.addLast ? value.length : 0)} className={`${quiet} shrink-0`}>
-            <AdminIcon name="plus" /> Add {field.item}
-          </button>
-        )}
-      </div>
+      <ListHead field={field} count={value.length} onAdd={() => insert(emptyItem(field.fields), field.addLast ? value.length : 0)} />
       <ul className="space-y-2.5">
         {value.map((item, i) => (
           <ListItem
@@ -305,12 +320,13 @@ function Field({ field: f, value, onChange, path, errors, root }) {
     list: () => <ListField field={f} value={value || []} onChange={onChange} path={path} errors={errors} root={root} />,
   };
   const single = ["text", "textarea", "digits", "email", "url", "number", "choice", "icon", "link"].includes(f.type);
+  const ownHead = f.type === "list" || f.type === "strings";
   const Label = single ? "label" : "p";
   const left = (f.type === "text" || f.type === "textarea") && value?.length > f.max * 0.85 ? f.max - value.length : null;
 
   return (
     <div role={single ? undefined : "group"} aria-label={single ? undefined : f.label}>
-      {f.type !== "list" && (
+      {!ownHead && (
         <div className="mb-1.5 flex items-baseline justify-between gap-3">
           <Label {...(single && { htmlFor: id })} className="font-semibold">
             {f.label}
@@ -319,7 +335,7 @@ function Field({ field: f, value, onChange, path, errors, root }) {
           {left !== null && <span className="shrink-0 text-sm tabular-nums text-ink-soft">{left} left</span>}
         </div>
       )}
-      {f.hint && !single && f.type !== "image" && f.type !== "list" && <p className="-mt-1 mb-2 text-[0.9375rem] text-ink-soft">{f.hint}</p>}
+      {f.hint && !single && f.type !== "image" && !ownHead && <p className="-mt-1 mb-2 text-[0.9375rem] text-ink-soft">{f.hint}</p>}
       {inputs[f.type]()}
       {/* Under the box, so two boxes side by side always start on the same line. */}
       {f.hint && single && <p className="mt-1.5 text-[0.9375rem] text-ink-soft">{f.hint}</p>}
