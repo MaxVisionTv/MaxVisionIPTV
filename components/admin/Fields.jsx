@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { iconNames } from "@/lib/content/icons";
 import { PAGE_LINKS } from "@/lib/content/schema";
 import AdminIcon from "./AdminIcon";
@@ -140,7 +140,7 @@ function IconField({ value, onChange, label, id }) {
 function HeadingField({ value, onChange, invalid }) {
   const v = value || {};
   const part = (key, label, max) => (
-    <label className="block text-[0.9375rem] text-ink-soft">
+    <label className="flex flex-col justify-end text-[0.9375rem] text-ink-soft">
       {label}
       <input className={`input mt-1 ${key === "gold" ? "!font-semibold !text-[#8a5a12]" : ""}`} aria-invalid={invalid || undefined} maxLength={max} value={v[key] || ""} onChange={(e) => onChange({ ...v, [key]: e.target.value })} />
     </label>
@@ -180,6 +180,11 @@ function ListItem({ field, item, index, count, onMove, onChange, onCopy, onRemov
   const hasErrors = Object.keys(errors).some((k) => k.startsWith(`${path}.`));
   const [open, setOpen] = useState(startOpen);
   const [confirming, setConfirming] = useState(false);
+  const row = useRef(null);
+  // A just-added item opens by itself; bring it into view when it lands further down.
+  useEffect(() => {
+    if (startOpen) row.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, []);
   const shown = open || hasErrors;
   const picture = field.fields.find((f) => f.type === "image");
   const icon = field.fields.find((f) => f.type === "icon");
@@ -187,7 +192,7 @@ function ListItem({ field, item, index, count, onMove, onChange, onCopy, onRemov
   const src = picture && item[picture.name]?.src;
 
   return (
-    <li data-row="" {...drag.row(index)} className={`${dragging} rounded-2xl bg-white ring-1 ring-inset ${hasErrors ? "ring-2 ring-[#b3261e]" : shown ? "ring-[#d9a44c]" : "ring-line"}`}>
+    <li ref={row} data-row="" {...drag.row(index)} className={`${dragging} scroll-mb-28 scroll-mt-36 rounded-2xl bg-white ring-1 ring-inset ${hasErrors ? "ring-2 ring-[#b3261e]" : shown ? "ring-[#d9a44c]" : "ring-line"}`}>
       <div className="flex items-center gap-2 p-2.5 sm:px-3">
         <Grip {...drag.grip(index)} />
         <Position index={index} count={count} onMove={onMove} what={name} />
@@ -229,8 +234,21 @@ function ListField({ field, value, onChange, path, errors, root }) {
     setOpened(item._k);
     onChange([...value.slice(0, at), item, ...value.slice(at)]);
   };
+  const full = value.length >= field.limit;
   return (
     <div>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold">{field.label}</p>
+          {field.hint && <p className="text-[0.9375rem] text-ink-soft">{field.hint}</p>}
+          {full && <p className="text-[0.9375rem] text-ink-soft">{field.limit} is the most that fits here.</p>}
+        </div>
+        {!full && (
+          <button type="button" onClick={() => insert(emptyItem(field.fields), field.addLast ? value.length : 0)} className={`${quiet} shrink-0`}>
+            <AdminIcon name="plus" /> Add {field.item}
+          </button>
+        )}
+      </div>
       <ul className="space-y-2.5">
         {value.map((item, i) => (
           <ListItem
@@ -245,13 +263,6 @@ function ListField({ field, value, onChange, path, errors, root }) {
           />
         ))}
       </ul>
-      {value.length < field.limit ? (
-        <button type="button" onClick={() => insert(emptyItem(field.fields), value.length)} className={`${quiet} mt-4`}>
-          <AdminIcon name="plus" /> Add {field.item}
-        </button>
-      ) : (
-        <p className="mt-3 text-[0.9375rem] text-ink-soft">{field.limit} is the most that fits here.</p>
-      )}
     </div>
   );
 }
@@ -299,15 +310,19 @@ function Field({ field: f, value, onChange, path, errors, root }) {
 
   return (
     <div role={single ? undefined : "group"} aria-label={single ? undefined : f.label}>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <Label {...(single && { htmlFor: id })} className="font-semibold">
-          {f.label}
-          {f.optional && <span className="font-normal text-ink-soft"> (optional)</span>}
-        </Label>
-        {left !== null && <span className="shrink-0 text-sm tabular-nums text-ink-soft">{left} left</span>}
-      </div>
-      {f.hint && f.type !== "image" && <p className="-mt-1 mb-2 text-[0.9375rem] text-ink-soft">{f.hint}</p>}
+      {f.type !== "list" && (
+        <div className="mb-1.5 flex items-baseline justify-between gap-3">
+          <Label {...(single && { htmlFor: id })} className="font-semibold">
+            {f.label}
+            {f.optional && <span className="font-normal text-ink-soft"> (optional)</span>}
+          </Label>
+          {left !== null && <span className="shrink-0 text-sm tabular-nums text-ink-soft">{left} left</span>}
+        </div>
+      )}
+      {f.hint && !single && f.type !== "image" && f.type !== "list" && <p className="-mt-1 mb-2 text-[0.9375rem] text-ink-soft">{f.hint}</p>}
       {inputs[f.type]()}
+      {/* Under the box, so two boxes side by side always start on the same line. */}
+      {f.hint && single && <p className="mt-1.5 text-[0.9375rem] text-ink-soft">{f.hint}</p>}
       {error && <p id={`${id}-e`} data-error="" className="mt-1.5 flex items-center gap-1.5 text-[0.9375rem] font-medium text-[#b3261e]"><AdminIcon name="alert" className="size-4.5 shrink-0" />{error}</p>}
     </div>
   );
