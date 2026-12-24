@@ -28,9 +28,12 @@ export async function proxy(request) {
 
   if (!user && request.nextUrl.pathname !== "/admin/login") {
     // A redirect would throw away unsaved work, so saves and uploads get a plain "no".
+    // Next.js only passes the words of an answer on to the form when its type is exactly text/plain.
     response =
       request.method === "GET"
         ? NextResponse.redirect(new URL("/admin/login", request.url))
+        : request.headers.has("next-action")
+        ? new NextResponse("You have been signed out. Open the sign-in page in a new tab, sign in, then save again.", { status: 401, headers: { "Content-Type": "text/plain" } })
         : NextResponse.json({ ok: false, message: "You have been signed out. Please sign in again." }, { status: 401 });
   }
   refreshed.forEach(({ name, value, options }) => response.cookies.set(name, value, options));

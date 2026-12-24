@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { unstable_isUnrecognizedActionError as isOldPage, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { savePage } from "@/app/admin/actions";
 import AdminIcon from "./AdminIcon";
@@ -13,6 +13,7 @@ import ThemeColors from "./ThemeColors";
 import { card, keepKeys, primary, quiet, small, withKeys } from "./ui";
 
 const NONE = {};
+const KEPT = "admin:unsaved";
 
 // Typing something and putting it back is not a change. "_k" is only the form's own bookkeeping.
 const plain = (data) => JSON.stringify(data, (key, value) => (key === "_k" ? undefined : value));
@@ -37,11 +38,24 @@ export default function PageEditor({ page, content }) {
 
   useEffect(() => {
     unsaved.current = dirty;
-    const onLeave = (e) => dirty && e.preventDefault();
+    const onLeave = (e) => unsaved.current && e.preventDefault();
     window.addEventListener("beforeunload", onLeave);
     return () => window.removeEventListener("beforeunload", onLeave);
   }, [dirty, unsaved]);
   useEffect(() => () => { unsaved.current = false; }, [unsaved]);
+
+  // Puts back what was being edited when save() had to refresh the page.
+  useEffect(() => {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(KEPT));
+      if (kept?.page !== page.key) return;
+      sessionStorage.removeItem(KEPT);
+      setDrafts((all) => ({ ...all, ...Object.fromEntries(Object.entries(kept.drafts).filter(([key]) => all[key]).map(([key, data]) => [key, { ...all[key], ...data }])) }));
+      notify("The admin was just updated, so this page was refreshed. Your changes are still here: press Save changes again.");
+    } catch {
+      // Nothing usable was kept.
+    }
+  }, [notify, page.key]);
 
   const show = (key) => {
     // From far down a long section, start the next one at its top.
@@ -56,8 +70,21 @@ export default function PageEditor({ page, content }) {
     let result;
     try {
       result = await savePage(page.key, sending);
-    } catch {
-      result = { ok: false, message: "Could not reach the server. Your changes are still here, please try again." };
+    } catch (e) {
+      // A new version of the site went live while this page was open, and it does not accept saves from the old one.
+      if (isOldPage(e)) {
+        try {
+          sessionStorage.setItem(KEPT, JSON.stringify({ page: page.key, drafts: sending }));
+          unsaved.current = false;
+          window.location.reload();
+          return;
+        } catch {
+          result = { ok: false, message: "The admin was just updated. Copy your changes, refresh this page, then save again." };
+        }
+      } else {
+        // The first is what proxy.js answers once the sign-in has run out.
+        result = { ok: false, message: e?.message?.startsWith("You have been signed out") ? e.message : "Could not reach the server. Your changes are still here, please try again." };
+      }
     }
     setSaving(false);
     notify(result.message, !result.ok);
@@ -73,7 +100,7 @@ export default function PageEditor({ page, content }) {
       if (!next[current.key]) show(Object.keys(next)[0]);
       setTimeout(() => form.current?.querySelector("[data-error]")?.scrollIntoView({ block: "center", behavior: "smooth" }), 80);
     }
-  }, [changed, current.key, drafts, notify, page.key, saving]);
+  }, [changed, current.key, drafts, notify, page.key, saving, unsaved]);
 
   useEffect(() => {
     const onKey = (e) => {

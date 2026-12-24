@@ -41,6 +41,9 @@
 .admin nav::-webkit-scrollbar-thumb { border-width: 2px; }
 .admin nav::-webkit-scrollbar-thumb:hover { border-width: 1px; }
 @supports not selector(::-webkit-scrollbar) { .admin nav { scrollbar-width: thin; scrollbar-color: #b57a24 transparent; } }
+/* The main menu is short, so it has no bar. It still scrolls in a very low window. */
+.admin aside nav { scrollbar-width: none; }
+.admin aside nav::-webkit-scrollbar { display: none; }
 
 .admin-glow { background: radial-gradient(60rem 30rem at 85% -10%, rgb(248 213 138 / 0.6), transparent 65%), radial-gradient(40rem 26rem at -10% 110%, rgb(227 170 69 / 0.3), transparent 65%), #fdf8ef; }
 
